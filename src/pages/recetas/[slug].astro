@@ -1,99 +1,100 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { getCollection, getEntry } from 'astro:content';
+import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
   let recetas = [];
-  try {
-    recetas = await getCollection('recetas');
-  } catch (e) {}
-  return recetas.map(receta => ({
-    params: { slug: receta.slug },
-    props: { receta },
-  }));
+  try { recetas = await getCollection('recetas'); } catch (e) {}
+  return recetas.map(receta => ({ params: { slug: receta.slug }, props: { receta } }));
 }
 
 const { receta } = Astro.props;
 const { Content } = await receta.render();
-const { titulo, categoria, imagen, descripcion, porciones, tiempo_prep, tiempo_coccion, dificultad, ingredientes, historia, fecha } = receta.data;
+const {
+  titulo, categoria, imagen, descripcion,
+  porciones, tiempo_prep, tiempo_coccion,
+  dificultad, ingredientes, historia
+} = receta.data;
 
 const nombresCategoria = {
-  'entradas': 'Entradas',
-  'sopas': 'Sopas y caldos',
-  'plato-principal': 'Plato principal',
-  'guarniciones': 'Guarniciones',
-  'postres': 'Postres',
-  'tortas': 'Tortas y pasteles',
-  'galletitas': 'Galletitas',
-  'conservas': 'Conservas',
-  'bebidas': 'Bebidas',
+  'entradas': 'Entradas', 'sopas': 'Sopas', 'plato-principal': 'Plato principal',
+  'guarniciones': 'Guarniciones', 'postres': 'Postres', 'tortas': 'Tortas',
+  'galletitas': 'Galletitas', 'conservas': 'Conservas', 'bebidas': 'Bebidas',
 };
+const dificultades = { 'facil': 'Fácil', 'media': 'Media', 'dificil': 'Difícil' };
 ---
 
 <Layout titulo={titulo} descripcion={descripcion}>
 
-  <!-- Cabecera de la receta -->
-  <div class="receta-header">
-    <div class="contenedor">
+  <div class="receta-hero">
+    <div class="receta-hero__contenido contenedor">
       <div class="breadcrumb">
-        <a href="/">Inicio</a>
-        <span>/</span>
-        <a href="/recetas">Recetas de la Tata</a>
-        <span>/</span>
+        <a href="/">Inicio</a><span>/</span>
+        <a href="/recetas">Recetas de la Tata</a><span>/</span>
         <span>{titulo}</span>
       </div>
+      {categoria && (
+        <span class="receta-hero__categoria">
+          {nombresCategoria[categoria] || categoria}
+        </span>
+      )}
       <h1>{titulo}</h1>
-      {descripcion && <p>{descripcion}</p>}
-      <div class="receta-meta">
-        {categoria && <span class="receta-meta__item">{nombresCategoria[categoria] || categoria}</span>}
-        {porciones && <span class="receta-meta__item">👥 {porciones} porciones</span>}
-        {tiempo_prep && <span class="receta-meta__item">⏱ Prep: {tiempo_prep}</span>}
-        {tiempo_coccion && <span class="receta-meta__item">🔥 Cocción: {tiempo_coccion}</span>}
-        {dificultad && <span class="receta-meta__item">★ {dificultad}</span>}
+      {descripcion && <p class="receta-hero__descripcion">{descripcion}</p>}
+      <div class="receta-hero__meta">
+        {porciones     && <span class="receta-hero__meta-item">👥 {porciones} porciones</span>}
+        {tiempo_prep   && <span class="receta-hero__meta-item">⏱ Prep: {tiempo_prep}</span>}
+        {tiempo_coccion && <span class="receta-hero__meta-item">🔥 Cocción: {tiempo_coccion}</span>}
+        {dificultad    && <span class="receta-hero__meta-item">★ {dificultades[dificultad] || dificultad}</span>}
       </div>
     </div>
   </div>
 
-  <!-- Imagen principal -->
-  {imagen && <img src={imagen} alt={titulo} class="receta-imagen" />}
+  {imagen && <img src={imagen} alt={titulo} class="receta-imagen-principal" />}
 
-  <!-- Contenido -->
-  <section class="receta-contenido">
-    <div class="contenedor--angosto">
+  <div class="contenedor">
+    <div class="receta-layout">
 
-      <!-- Historia / recuerdo -->
-      {historia && (
-        <div class="receta-historia">
-          <p>💬 {historia}</p>
-        </div>
-      )}
+      <!-- Columna izquierda: ingredientes + info -->
+      <aside class="receta-sidebar">
+        {historia && (
+          <div class="receta-historia">
+            <p>"{historia}"</p>
+          </div>
+        )}
 
-      <!-- Ingredientes -->
-      {ingredientes && ingredientes.length > 0 && (
-        <div style="margin-bottom: 2.5rem;">
-          <h2 style="margin-bottom: 1rem;">Ingredientes</h2>
+        {ingredientes && ingredientes.length > 0 && (
+          <div class="receta-sidebar__box">
+            <h3 class="receta-sidebar__titulo">📋 Ingredientes</h3>
+            <ul class="ingredientes-lista">
+              {ingredientes.map(ing => (
+                <li>{typeof ing === 'string' ? ing : ing.item}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <div class="receta-sidebar__box">
+          <h3 class="receta-sidebar__titulo">ℹ️ Información</h3>
           <ul class="ingredientes-lista">
-            {ingredientes.map(ing => (
-              <li>{typeof ing === 'string' ? ing : ing.item}</li>
-            ))}
+            {porciones      && <li><strong>Porciones:</strong> {porciones}</li>}
+            {tiempo_prep    && <li><strong>Preparación:</strong> {tiempo_prep}</li>}
+            {tiempo_coccion && <li><strong>Cocción:</strong> {tiempo_coccion}</li>}
+            {dificultad     && <li><strong>Dificultad:</strong> {dificultades[dificultad]}</li>}
           </ul>
         </div>
-      )}
 
-      <!-- Preparación -->
-      <div>
-        <h2 style="margin-bottom: 1rem;">Preparación</h2>
-        <div class="preparacion-contenido">
+        <a href="/recetas" class="btn btn--contorno" style="width:100%;text-align:center;">← Volver</a>
+      </aside>
+
+      <!-- Columna derecha: preparación -->
+      <div class="receta-preparacion">
+        <h2>Preparación</h2>
+        <div class="receta-pasos">
           <Content />
         </div>
       </div>
 
-      <!-- Navegación -->
-      <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="/recetas" class="btn btn--secundario">← Volver a las recetas</a>
-      </div>
-
     </div>
-  </section>
+  </div>
 
 </Layout>

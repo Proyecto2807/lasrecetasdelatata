@@ -2,7 +2,7 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-
+ 
 const { titulo = 'Las Recetas de la Tata', descripcion = 'Un homenaje a la Tata y sus recetas' } = Astro.props;
 ---
 <!DOCTYPE html>
@@ -13,7 +13,6 @@ const { titulo = 'Las Recetas de la Tata', descripcion = 'Un homenaje a la Tata 
   <meta name="description" content={descripcion} />
   <title>{titulo} — Las Recetas de la Tata</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <!-- Netlify Identity para el CMS -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 </head>
 <body>
@@ -22,18 +21,40 @@ const { titulo = 'Las Recetas de la Tata', descripcion = 'Un homenaje a la Tata 
     <slot />
   </main>
   <Footer />
-
-  <script>
-    // Redirigir al admin después de hacer login con Netlify Identity
-    if (window.netlifyIdentity) {
-      window.netlifyIdentity.on("init", user => {
-        if (!user) {
-          window.netlifyIdentity.on("login", () => {
-            document.location.href = "/admin/";
-          });
-        }
-      });
-    }
+ 
+  <!--
+    FIX BUG DE AUTENTICACIÓN NETLIFY IDENTITY
+    El problema: Netlify envía el token en la URL como fragment (#invite_token=xxx
+    o #recovery_token=xxx). Pero si el usuario está en la página de inicio,
+    el widget de Identity no está configurado para capturarlo ahí.
+    
+    Solución: detectar el token ANTES de todo, y redirigir a /admin/ donde
+    el widget SÍ está configurado para procesarlo.
+  -->
+  <script is:inline>
+    (function() {
+      var hash = window.location.hash;
+      if (hash && (
+        hash.includes('invite_token') ||
+        hash.includes('confirmation_token') ||
+        hash.includes('recovery_token') ||
+        hash.includes('email_change_token') ||
+        hash.includes('access_token')
+      )) {
+        window.location.replace('/admin/' + hash);
+        return;
+      }
+ 
+      if (window.netlifyIdentity) {
+        window.netlifyIdentity.on('init', function(user) {
+          if (!user) {
+            window.netlifyIdentity.on('login', function() {
+              document.location.href = '/admin/';
+            });
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>

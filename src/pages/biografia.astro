@@ -17,7 +17,7 @@ const data = bio?.data || {};
 
 <Layout titulo="La Tata" descripcion={`La historia de ${data.nombre || 'la Tata'}`}>
 
-  <div class="receta-header">
+  <div class="pagina-header">
     <div class="contenedor">
       <h1>{data.nombre || 'La Tata'}</h1>
       {data.anos_vida && <p>{data.anos_vida}</p>}
@@ -25,7 +25,7 @@ const data = bio?.data || {};
   </div>
 
   <section class="seccion">
-    <div class="contenedor--angosto">
+    <div class="contenedor--medio">
 
       {data.foto_principal && (
         <img
@@ -36,26 +36,24 @@ const data = bio?.data || {};
       )}
 
       {Content
-        ? (
-          <div class="bio-texto">
-            <Content />
-          </div>
-        )
+        ? <div class="bio-texto"><Content /></div>
         : (
           <div class="vacio">
             <p>La historia de la Tata se irá escribiendo pronto...</p>
-            <p><a href="/admin" class="btn" style="margin-top:1rem;">Escribir su historia</a></p>
+            <a href="/admin" class="btn" style="margin-top:1.5rem">Escribir su historia</a>
           </div>
         )
       }
 
-      <!-- Galería de fotos -->
       {data.galeria && data.galeria.length > 0 && (
-        <div style="margin-top: 3rem;">
-          <h2 style="margin-bottom: 1.5rem;">Galería de fotos</h2>
+        <div style="margin-top:3rem;">
+          <div class="seccion__encabezado">
+            <h2 class="seccion__titulo-linea">Galería de fotos</h2>
+            <div class="seccion__linea"></div>
+          </div>
           <div class="bio-galeria">
             {data.galeria.map(foto => (
-              <div>
+              <div class="bio-galeria__item">
                 <img src={foto.imagen} alt={foto.pie || 'Foto de la Tata'} />
                 {foto.pie && <p class="bio-galeria__pie">{foto.pie}</p>}
               </div>

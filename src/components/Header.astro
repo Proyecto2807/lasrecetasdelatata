@@ -1,16 +1,35 @@
 ---
 const paginaActual = Astro.url.pathname;
+
+const diasSemana = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const hoy = new Date();
+const fechaTexto = `${diasSemana[hoy.getDay()]}, ${hoy.getDate()} de ${meses[hoy.getMonth()]} de ${hoy.getFullYear()}`;
 ---
+
+<!-- Barra superior oscura -->
+<div class="topbar">
+  <span class="topbar__fecha">{fechaTexto}</span>
+  <span class="topbar__acceso">
+    <a href="/admin" title="Panel de administración">Admin</a>
+  </span>
+</div>
+
+<!-- Cabecera con logo centrado -->
 <header class="header">
-  <div class="header__inner">
-    <a href="/" class="header__logo">Las Recetas de la Tata</a>
-    <nav>
-      <ul class="nav">
-        <li><a href="/" class={paginaActual === '/' ? 'activo' : ''}>Inicio</a></li>
-        <li><a href="/recetas" class={paginaActual.startsWith('/recetas') ? 'activo' : ''}>Recetas de la Tata</a></li>
-        <li><a href="/otras-recetas" class={paginaActual.startsWith('/otras-recetas') ? 'activo' : ''}>Otras Recetas</a></li>
-        <li><a href="/biografia" class={paginaActual === '/biografia' ? 'activo' : ''}>La Tata</a></li>
-      </ul>
-    </nav>
+  <a href="/" class="header__logo">Las Recetas de la Tata</a>
+  <p class="header__tagline">recetas con historia · sabores de familia</p>
+  <div class="header__divider">
+    <span>✦ ✦ ✦</span>
   </div>
+
+  <!-- Navegación -->
+  <nav class="nav-principal">
+    <ul>
+      <li><a href="/"               class={paginaActual === '/' ? 'activo' : ''}>Inicio</a></li>
+      <li><a href="/recetas"        class={paginaActual.startsWith('/recetas') ? 'activo' : ''}>Recetas de la Tata</a></li>
+      <li><a href="/otras-recetas"  class={paginaActual.startsWith('/otras-recetas') ? 'activo' : ''}>Otras Recetas</a></li>
+      <li><a href="/biografia"      class={paginaActual === '/biografia' ? 'activo' : ''}>La Tata</a></li>
+    </ul>
+  </nav>
 </header>
