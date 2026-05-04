@@ -8,7 +8,7 @@ site_url: https://lasrecetasdelatata.netlify.app/  # ← reemplazar con tu URL d
 media_library:
   name: cloudinary
   config:
-    cloud_name: TU-CLOUD-NAME  # ← reemplazar con tu Cloud Name de Cloudinary
+    cloud_name: dhsb9qin4  # ← reemplazar con tu Cloud Name de Cloudinary
     upload_preset: recetas_tata
 
 publish_mode: editorial_workflow
