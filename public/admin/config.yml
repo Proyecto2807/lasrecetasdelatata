@@ -1,0 +1,246 @@
+backend:
+  name: git-gateway
+  branch: main
+
+site_url: https://TU-URL.netlify.app  # ← reemplazar con tu URL de Netlify
+
+# Configuración de Cloudinary para imágenes
+media_library:
+  name: cloudinary
+  config:
+    cloud_name: TU-CLOUD-NAME  # ← reemplazar con tu Cloud Name de Cloudinary
+    upload_preset: recetas_tata
+
+publish_mode: editorial_workflow
+
+collections:
+  # ─── RECETAS DE LA TATA ───────────────────────────────────────────
+  - name: "recetas"
+    label: "Recetas de la Tata"
+    label_singular: "Receta de la Tata"
+    folder: "src/content/recetas"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - label: "Título"
+        name: "titulo"
+        widget: "string"
+        hint: "Ej: Tarta de manzana de la Tata"
+
+      - label: "Categoría"
+        name: "categoria"
+        widget: "select"
+        options:
+          - label: "Entradas"
+            value: "entradas"
+          - label: "Sopas y caldos"
+            value: "sopas"
+          - label: "Plato principal"
+            value: "plato-principal"
+          - label: "Guarniciones"
+            value: "guarniciones"
+          - label: "Postres"
+            value: "postres"
+          - label: "Tortas y pasteles"
+            value: "tortas"
+          - label: "Galletitas y masas"
+            value: "galletitas"
+          - label: "Mermeladas y conservas"
+            value: "conservas"
+          - label: "Bebidas"
+            value: "bebidas"
+
+      - label: "Foto del plato"
+        name: "imagen"
+        widget: "image"
+        required: false
+
+      - label: "Descripción corta"
+        name: "descripcion"
+        widget: "string"
+        hint: "Una oración describiendo la receta"
+        required: false
+
+      - label: "Porciones"
+        name: "porciones"
+        widget: "number"
+        default: 4
+        required: false
+
+      - label: "Tiempo de preparación"
+        name: "tiempo_prep"
+        widget: "string"
+        hint: "Ej: 20 minutos"
+        required: false
+
+      - label: "Tiempo de cocción"
+        name: "tiempo_coccion"
+        widget: "string"
+        hint: "Ej: 45 minutos"
+        required: false
+
+      - label: "Dificultad"
+        name: "dificultad"
+        widget: "select"
+        options:
+          - label: "Fácil"
+            value: "facil"
+          - label: "Media"
+            value: "media"
+          - label: "Difícil"
+            value: "dificil"
+        default: "facil"
+
+      - label: "Ingredientes"
+        name: "ingredientes"
+        widget: "list"
+        hint: "Agregar un ingrediente por línea"
+        field:
+          label: "Ingrediente"
+          name: "item"
+          widget: "string"
+
+      - label: "Preparación"
+        name: "body"
+        widget: "markdown"
+        hint: "Escribir los pasos de la receta"
+
+      - label: "Historia o recuerdo"
+        name: "historia"
+        widget: "text"
+        hint: "Contá algún recuerdo o historia de esta receta (opcional)"
+        required: false
+
+      - label: "Fecha de publicación"
+        name: "fecha"
+        widget: "datetime"
+        default: ""
+        date_format: "DD/MM/YYYY"
+        time_format: false
+
+  # ─── OTRAS RECETAS ────────────────────────────────────────────────
+  - name: "otras-recetas"
+    label: "Otras Recetas"
+    label_singular: "Otra Receta"
+    folder: "src/content/otras-recetas"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - label: "Título"
+        name: "titulo"
+        widget: "string"
+
+      - label: "Autor / Fuente"
+        name: "autor"
+        widget: "string"
+        hint: "Ej: Receta de la tía Carmen, o 'Libro de cocina italiana'"
+
+      - label: "Categoría"
+        name: "categoria"
+        widget: "select"
+        options:
+          - label: "Entradas"
+            value: "entradas"
+          - label: "Sopas y caldos"
+            value: "sopas"
+          - label: "Plato principal"
+            value: "plato-principal"
+          - label: "Guarniciones"
+            value: "guarniciones"
+          - label: "Postres"
+            value: "postres"
+          - label: "Tortas y pasteles"
+            value: "tortas"
+          - label: "Galletitas y masas"
+            value: "galletitas"
+          - label: "Mermeladas y conservas"
+            value: "conservas"
+          - label: "Bebidas"
+            value: "bebidas"
+
+      - label: "Foto del plato"
+        name: "imagen"
+        widget: "image"
+        required: false
+
+      - label: "Descripción corta"
+        name: "descripcion"
+        widget: "string"
+        required: false
+
+      - label: "Porciones"
+        name: "porciones"
+        widget: "number"
+        default: 4
+        required: false
+
+      - label: "Tiempo de preparación"
+        name: "tiempo_prep"
+        widget: "string"
+        required: false
+
+      - label: "Tiempo de cocción"
+        name: "tiempo_coccion"
+        widget: "string"
+        required: false
+
+      - label: "Ingredientes"
+        name: "ingredientes"
+        widget: "list"
+        field:
+          label: "Ingrediente"
+          name: "item"
+          widget: "string"
+
+      - label: "Preparación"
+        name: "body"
+        widget: "markdown"
+
+      - label: "Fecha de publicación"
+        name: "fecha"
+        widget: "datetime"
+        default: ""
+        date_format: "DD/MM/YYYY"
+        time_format: false
+
+  # ─── BIOGRAFÍA ────────────────────────────────────────────────────
+  - name: "biografia"
+    label: "Biografía de la Tata"
+    files:
+      - label: "Biografía"
+        name: "tata"
+        file: "src/content/biografia/tata.md"
+        fields:
+          - label: "Nombre completo"
+            name: "nombre"
+            widget: "string"
+            hint: "El nombre real de tu abuela"
+
+          - label: "Años de vida"
+            name: "anos_vida"
+            widget: "string"
+            hint: "Ej: 1932 – 2021"
+            required: false
+
+          - label: "Foto principal"
+            name: "foto_principal"
+            widget: "image"
+            required: false
+
+          - label: "Galería de fotos"
+            name: "galeria"
+            widget: "list"
+            required: false
+            fields:
+              - label: "Foto"
+                name: "imagen"
+                widget: "image"
+              - label: "Descripción de la foto"
+                name: "pie"
+                widget: "string"
+                required: false
+
+          - label: "Biografía"
+            name: "body"
+            widget: "markdown"
+            hint: "Contá la vida de tu abuela aquí"

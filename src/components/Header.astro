@@ -1,0 +1,16 @@
+---
+const paginaActual = Astro.url.pathname;
+---
+<header class="header">
+  <div class="header__inner">
+    <a href="/" class="header__logo">Las Recetas de la Tata</a>
+    <nav>
+      <ul class="nav">
+        <li><a href="/" class={paginaActual === '/' ? 'activo' : ''}>Inicio</a></li>
+        <li><a href="/recetas" class={paginaActual.startsWith('/recetas') ? 'activo' : ''}>Recetas de la Tata</a></li>
+        <li><a href="/otras-recetas" class={paginaActual.startsWith('/otras-recetas') ? 'activo' : ''}>Otras Recetas</a></li>
+        <li><a href="/biografia" class={paginaActual === '/biografia' ? 'activo' : ''}>La Tata</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>

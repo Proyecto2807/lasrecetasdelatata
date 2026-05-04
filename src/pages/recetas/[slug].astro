@@ -1,0 +1,99 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+export async function getStaticPaths() {
+  let recetas = [];
+  try {
+    recetas = await getCollection('recetas');
+  } catch (e) {}
+  return recetas.map(receta => ({
+    params: { slug: receta.slug },
+    props: { receta },
+  }));
+}
+
+const { receta } = Astro.props;
+const { Content } = await receta.render();
+const { titulo, categoria, imagen, descripcion, porciones, tiempo_prep, tiempo_coccion, dificultad, ingredientes, historia, fecha } = receta.data;
+
+const nombresCategoria = {
+  'entradas': 'Entradas',
+  'sopas': 'Sopas y caldos',
+  'plato-principal': 'Plato principal',
+  'guarniciones': 'Guarniciones',
+  'postres': 'Postres',
+  'tortas': 'Tortas y pasteles',
+  'galletitas': 'Galletitas',
+  'conservas': 'Conservas',
+  'bebidas': 'Bebidas',
+};
+---
+
+<Layout titulo={titulo} descripcion={descripcion}>
+
+  <!-- Cabecera de la receta -->
+  <div class="receta-header">
+    <div class="contenedor">
+      <div class="breadcrumb">
+        <a href="/">Inicio</a>
+        <span>/</span>
+        <a href="/recetas">Recetas de la Tata</a>
+        <span>/</span>
+        <span>{titulo}</span>
+      </div>
+      <h1>{titulo}</h1>
+      {descripcion && <p>{descripcion}</p>}
+      <div class="receta-meta">
+        {categoria && <span class="receta-meta__item">{nombresCategoria[categoria] || categoria}</span>}
+        {porciones && <span class="receta-meta__item">👥 {porciones} porciones</span>}
+        {tiempo_prep && <span class="receta-meta__item">⏱ Prep: {tiempo_prep}</span>}
+        {tiempo_coccion && <span class="receta-meta__item">🔥 Cocción: {tiempo_coccion}</span>}
+        {dificultad && <span class="receta-meta__item">★ {dificultad}</span>}
+      </div>
+    </div>
+  </div>
+
+  <!-- Imagen principal -->
+  {imagen && <img src={imagen} alt={titulo} class="receta-imagen" />}
+
+  <!-- Contenido -->
+  <section class="receta-contenido">
+    <div class="contenedor--angosto">
+
+      <!-- Historia / recuerdo -->
+      {historia && (
+        <div class="receta-historia">
+          <p>💬 {historia}</p>
+        </div>
+      )}
+
+      <!-- Ingredientes -->
+      {ingredientes && ingredientes.length > 0 && (
+        <div style="margin-bottom: 2.5rem;">
+          <h2 style="margin-bottom: 1rem;">Ingredientes</h2>
+          <ul class="ingredientes-lista">
+            {ingredientes.map(ing => (
+              <li>{typeof ing === 'string' ? ing : ing.item}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <!-- Preparación -->
+      <div>
+        <h2 style="margin-bottom: 1rem;">Preparación</h2>
+        <div class="preparacion-contenido">
+          <Content />
+        </div>
+      </div>
+
+      <!-- Navegación -->
+      <div style="margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/recetas" class="btn btn--secundario">← Volver a las recetas</a>
+      </div>
+
+    </div>
+  </section>
+
+</Layout>

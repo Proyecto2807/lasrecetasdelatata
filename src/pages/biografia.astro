@@ -1,0 +1,70 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getEntry } from 'astro:content';
+
+let bio = null;
+let Content = null;
+try {
+  bio = await getEntry('biografia', 'tata');
+  if (bio) {
+    const rendered = await bio.render();
+    Content = rendered.Content;
+  }
+} catch (e) {}
+
+const data = bio?.data || {};
+---
+
+<Layout titulo="La Tata" descripcion={`La historia de ${data.nombre || 'la Tata'}`}>
+
+  <div class="receta-header">
+    <div class="contenedor">
+      <h1>{data.nombre || 'La Tata'}</h1>
+      {data.anos_vida && <p>{data.anos_vida}</p>}
+    </div>
+  </div>
+
+  <section class="seccion">
+    <div class="contenedor--angosto">
+
+      {data.foto_principal && (
+        <img
+          src={data.foto_principal}
+          alt={`Foto de ${data.nombre || 'la Tata'}`}
+          class="bio-foto-principal"
+        />
+      )}
+
+      {Content
+        ? (
+          <div class="bio-texto">
+            <Content />
+          </div>
+        )
+        : (
+          <div class="vacio">
+            <p>La historia de la Tata se irá escribiendo pronto...</p>
+            <p><a href="/admin" class="btn" style="margin-top:1rem;">Escribir su historia</a></p>
+          </div>
+        )
+      }
+
+      <!-- Galería de fotos -->
+      {data.galeria && data.galeria.length > 0 && (
+        <div style="margin-top: 3rem;">
+          <h2 style="margin-bottom: 1.5rem;">Galería de fotos</h2>
+          <div class="bio-galeria">
+            {data.galeria.map(foto => (
+              <div>
+                <img src={foto.imagen} alt={foto.pie || 'Foto de la Tata'} />
+                {foto.pie && <p class="bio-galeria__pie">{foto.pie}</p>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+    </div>
+  </section>
+
+</Layout>

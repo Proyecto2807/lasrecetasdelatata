@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RecetaCard from '../components/RecetaCard.astro';
+import { getCollection } from 'astro:content';
+
+// Obtener las últimas 6 recetas de la Tata
+let recetas = [];
+let ultimasRecetas = [];
+try {
+  recetas = await getCollection('recetas');
+  ultimasRecetas = recetas
+    .sort((a, b) => new Date(b.data.fecha) - new Date(a.data.fecha))
+    .slice(0, 6);
+} catch (e) {
+  // Si no hay recetas aún, mostramos vacío
+}
+
+const categorias = [
+  { id: 'entradas',       nombre: 'Entradas',           icono: '🥗' },
+  { id: 'sopas',          nombre: 'Sopas y caldos',      icono: '🍲' },
+  { id: 'plato-principal',nombre: 'Plato principal',     icono: '🍽️' },
+  { id: 'postres',        nombre: 'Postres',             icono: '🍮' },
+  { id: 'tortas',         nombre: 'Tortas y pasteles',   icono: '🎂' },
+  { id: 'galletitas',     nombre: 'Galletitas',          icono: '🍪' },
+];
+---
+
+<Layout titulo="Inicio" descripcion="Las recetas de la Tata — un homenaje a su cocina y su amor">
+
+  <!-- Hero -->
+  <section class="hero">
+    <span class="hero__decoracion">✦ ✦ ✦</span>
+    <h1 class="hero__titulo">Las Recetas de la Tata</h1>
+    <p class="hero__subtitulo">
+      Un homenaje a su cocina, sus sabores y el amor que puso en cada plato
+    </p>
+    <a href="/recetas" class="btn">Ver todas las recetas</a>
+  </section>
+
+  <!-- Categorías -->
+  <section class="seccion contenedor">
+    <h2 class="seccion__titulo">¿Qué estás buscando?</h2>
+    <div class="separador"><span class="separador__icono">✦</span></div>
+    <div class="grilla-categorias">
+      {categorias.map(cat => (
+        <a href={`/recetas?categoria=${cat.id}`} class="cat-card">
+          <span class="cat-card__icono">{cat.icono}</span>
+          <span class="cat-card__nombre">{cat.nombre}</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Últimas recetas -->
+  <section class="seccion fondo-alternado">
+    <div class="contenedor">
+      <h2 class="seccion__titulo">Recetas de la Tata</h2>
+      <p class="seccion__subtitulo">Las recetas que nos dejó con tanto amor</p>
+      <div class="separador"><span class="separador__icono">✦</span></div>
+
+      {ultimasRecetas.length > 0
+        ? (
+          <>
+            <div class="grilla-recetas">
+              {ultimasRecetas.map(receta => <RecetaCard receta={receta} />)}
+            </div>
+            <div style="text-align: center; margin-top: 2rem;">
+              <a href="/recetas" class="btn btn--secundario">Ver todas las recetas →</a>
+            </div>
+          </>
+        )
+        : (
+          <div class="vacio">
+            <p>Pronto vamos a subir las primeras recetas de la Tata...</p>
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  <!-- Enlace a la Tata -->
+  <section class="seccion contenedor" style="text-align: center;">
+    <h2 class="seccion__titulo">Conocé a la Tata</h2>
+    <div class="separador"><span class="separador__icono">✦</span></div>
+    <p style="max-width: 500px; margin: 0 auto 1.5rem; font-style: italic;">
+      Más que recetas, nos dejó una forma de ver la vida. Conocé su historia y sus fotos.
+    </p>
+    <a href="/biografia" class="btn">Leer su historia</a>
+  </section>
+
+</Layout>

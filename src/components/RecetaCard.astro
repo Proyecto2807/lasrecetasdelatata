@@ -1,0 +1,50 @@
+---
+const { receta, prefijo = '/recetas' } = Astro.props;
+const { titulo, categoria, imagen, descripcion, tiempo_prep, dificultad } = receta.data;
+const slug = receta.slug;
+
+const emojisCategoria = {
+  'entradas': '🥗',
+  'sopas': '🍲',
+  'plato-principal': '🍽️',
+  'guarniciones': '🥦',
+  'postres': '🍮',
+  'tortas': '🎂',
+  'galletitas': '🍪',
+  'conservas': '🫙',
+  'bebidas': '☕',
+};
+
+const nombresCategoria = {
+  'entradas': 'Entradas',
+  'sopas': 'Sopas y caldos',
+  'plato-principal': 'Plato principal',
+  'guarniciones': 'Guarniciones',
+  'postres': 'Postres',
+  'tortas': 'Tortas y pasteles',
+  'galletitas': 'Galletitas',
+  'conservas': 'Conservas',
+  'bebidas': 'Bebidas',
+};
+
+const icono = emojisCategoria[categoria] || '🍴';
+const nombreCat = nombresCategoria[categoria] || categoria;
+---
+
+<a href={`${prefijo}/${slug}`} style="text-decoration: none; display: block;">
+  <article class="tarjeta">
+    {imagen
+      ? <img src={imagen} alt={titulo} class="tarjeta__imagen" loading="lazy" />
+      : <div class="tarjeta__imagen--placeholder">{icono}</div>
+    }
+    <div class="tarjeta__cuerpo">
+      <span class="tarjeta__categoria">{nombreCat}</span>
+      <h3 class="tarjeta__titulo">{titulo}</h3>
+      {descripcion && <p class="tarjeta__descripcion">{descripcion}</p>}
+      <div class="tarjeta__meta">
+        {tiempo_prep && <span>⏱ {tiempo_prep}</span>}
+        {dificultad && <span>★ {dificultad}</span>}
+      </div>
+    </div>
+  </article>
+</a>

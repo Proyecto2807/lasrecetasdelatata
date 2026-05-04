@@ -1,0 +1,81 @@
+---
+import Layout from '../layouts/Layout.astro';
+import RecetaCard from '../components/RecetaCard.astro';
+import { getCollection } from 'astro:content';
+
+let recetas = [];
+try {
+  recetas = await getCollection('otras-recetas');
+  recetas.sort((a, b) => new Date(b.data.fecha) - new Date(a.data.fecha));
+} catch (e) {}
+
+const categorias = [
+  { id: 'entradas',        nombre: 'Entradas' },
+  { id: 'sopas',           nombre: 'Sopas y caldos' },
+  { id: 'plato-principal', nombre: 'Plato principal' },
+  { id: 'guarniciones',    nombre: 'Guarniciones' },
+  { id: 'postres',         nombre: 'Postres' },
+  { id: 'tortas',          nombre: 'Tortas y pasteles' },
+  { id: 'galletitas',      nombre: 'Galletitas' },
+  { id: 'conservas',       nombre: 'Conservas' },
+  { id: 'bebidas',         nombre: 'Bebidas' },
+];
+---
+
+<Layout titulo="Otras Recetas" descripcion="Recetas de otras fuentes y personas queridas">
+  <div class="receta-header">
+    <div class="contenedor">
+      <h1>Otras Recetas</h1>
+      <p>De familia, amigos y libros de cocina</p>
+    </div>
+  </div>
+
+  <section class="seccion contenedor">
+    <div class="filtros" id="filtros">
+      <button class="filtro-btn activo" data-categoria="todas">Todas</button>
+      {categorias.map(cat => (
+        <button class="filtro-btn" data-categoria={cat.id}>{cat.nombre}</button>
+      ))}
+    </div>
+
+    {recetas.length > 0
+      ? (
+        <div class="grilla-recetas" id="grilla">
+          {recetas.map(receta => (
+            <div data-categoria={receta.data.categoria} class="receta-item">
+              <RecetaCard receta={receta} prefijo="/otras-recetas" />
+            </div>
+          ))}
+        </div>
+      )
+      : (
+        <div class="vacio">
+          <p>Todavía no hay recetas agregadas aquí.</p>
+        </div>
+      )
+    }
+  </section>
+</Layout>
+
+<script>
+  const botones = document.querySelectorAll('.filtro-btn');
+  const items = document.querySelectorAll('.receta-item');
+
+  botones.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const cat = btn.dataset.categoria;
+      botones.forEach(b => b.classList.remove('activo'));
+      btn.classList.add('activo');
+      items.forEach(item => {
+        item.style.display = (cat === 'todas' || item.dataset.categoria === cat) ? 'block' : 'none';
+      });
+    });
+  });
+
+  const params = new URLSearchParams(window.location.search);
+  const catParam = params.get('categoria');
+  if (catParam) {
+    const btn = document.querySelector(`[data-categoria="${catParam}"]`);
+    if (btn) btn.click();
+  }
+</script>
